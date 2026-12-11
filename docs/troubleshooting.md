@@ -23,10 +23,25 @@ auto-compaction (Goose summarizing the conversation as it nears the
 limit) triggers at the wrong point: too early if your model supports more
 context, or too late — failing requests — if it supports less.
 
-To work around this, set the context window size explicitly with the
-`GOOSE_CONTEXT_LIMIT` environment variable. `OpenStackAssistant` passes
-`spec.env` through to the assistant container, and the variable overrides
-all context-window discovery:
+To work around this, set the context window size explicitly on the
+`OpenStackLightspeed` model with `spec.models[].contextWindow` (tokens).
+
+Example:
+
+```yaml
+spec:
+  models:
+    - name: my-model
+      llmEndpoint: https://api.openai.com/v1
+      llmEndpointType: openai
+      llmCredentials: openstack-lightspeed-apitoken
+      modelName: gpt-4o
+      contextWindow: 128000
+```
+
+You can also set `GOOSE_CONTEXT_LIMIT` in `OpenStackAssistant.spec.env`.
+`OpenStackAssistant` passes `spec.env` through to the assistant container,
+and the variable overrides all context-window discovery:
 
 ```bash
 oc edit -n openstack openstackassistant/openstack-assistant
